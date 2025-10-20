@@ -1,0 +1,44 @@
+set:
+  name: Set Value
+  description: Save a value that persists across restarts. Access via sensor.dynamic_helpers_status attributes.
+  fields:
+    name:
+      name: Name
+      description: Unique name for this stored value
+      required: true
+      example: "departure_time"
+      selector:
+        text:
+    value:
+      name: Value
+      description: Value to store (can be text, number, date, list, etc.)
+      required: true
+      example: "{{ now().isoformat() }}"
+      selector:
+        text:
+
+remove:
+  name: Remove Value
+  description: Delete a stored value
+  fields:
+    name:
+      name: Name
+      description: Name of the value to remove
+      required: true
+      example: "washing_start_energy"
+      selector:
+        text:
+
+get:
+  name: Get Value
+  description: Retrieve a stored value and return it in the service response. Also available in sensor.dynamic_helpers_status attributes.
+  response:
+    optional: false
+  fields:
+    name:
+      name: Name
+      description: Name of the value to retrieve
+      required: true
+      example: "departure_time"
+      selector:
+        text:

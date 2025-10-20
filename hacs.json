@@ -1,0 +1,7 @@
+{
+  "name": "Dynamic Helpers",
+  "render_readme": true,
+  "filename": "dynamic_helpers",
+  "homeassistant": "2023.1.0",
+  "country": ["US", "CA", "GB", "AU", "NZ", "IE"]
+}
