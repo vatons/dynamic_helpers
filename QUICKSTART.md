@@ -67,6 +67,7 @@ automation:
     trigger:
       - platform: state
         entity_id: group.all_persons
+        from: "home"  # Without this, a restart while away can overwrite departure_time
         to: "not_home"
     action:
       - service: dynamic_helpers.set

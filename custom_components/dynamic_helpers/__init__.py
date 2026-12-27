@@ -11,14 +11,16 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.discovery import async_load_platform
 
 from .const import (
+    ATTR_AMOUNT,
     ATTR_NAME,
     ATTR_VALUE,
     DOMAIN,
     SERVICE_GET,
+    SERVICE_INCREMENT,
     SERVICE_REMOVE,
     SERVICE_SET,
 )
-from .storage import DynamicHelpersStorage
+from .storage import DynamicHelpersStorage, to_number
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +31,13 @@ SERVICE_SET_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_NAME): cv.string,
         vol.Required(ATTR_VALUE): cv.match_all,
+    }
+)
+
+SERVICE_INCREMENT_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_NAME): cv.string,
+        vol.Optional(ATTR_AMOUNT, default=1): to_number,
     }
 )
 
@@ -49,7 +58,14 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Dynamic Helpers component."""
     # Initialize storage
     storage = DynamicHelpersStorage(hass)
-    await storage.async_load()
+    try:
+        await storage.async_load()
+    except Exception:
+        _LOGGER.exception(
+            "Could not load stored values. Dynamic Helpers will not start, "
+            "so that the existing storage file is not overwritten"
+        )
+        return False
 
     # Store in hass.data
     hass.data[DOMAIN] = {
@@ -64,9 +80,12 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         await storage.async_set(name, value)
         _LOGGER.info("Set '%s' to %s", name, value)
 
-        # Update status sensor to reflect new value in attributes
-        if "status_sensor" in hass.data[DOMAIN]:
-            hass.data[DOMAIN]["status_sensor"].async_write_ha_state()
+    async def handle_increment(call: ServiceCall) -> ServiceResponse:
+        """Handle the increment service call."""
+        name = call.data[ATTR_NAME]
+        value = await storage.async_increment(name, call.data[ATTR_AMOUNT])
+        _LOGGER.info("Incremented '%s' to %s", name, value)
+        return {"name": name, "value": value}
 
     async def handle_remove(call: ServiceCall) -> None:
         """Handle the remove service call."""
@@ -74,10 +93,6 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
         if await storage.async_remove(name):
             _LOGGER.info("Removed '%s'", name)
-
-            # Update status sensor to reflect removal
-            if "status_sensor" in hass.data[DOMAIN]:
-                hass.data[DOMAIN]["status_sensor"].async_write_ha_state()
         else:
             _LOGGER.warning("Attempted to remove non-existent value '%s'", name)
 
@@ -103,6 +118,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     # Register services
     hass.services.async_register(
         DOMAIN, SERVICE_SET, handle_set, schema=SERVICE_SET_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_INCREMENT,
+        handle_increment,
+        schema=SERVICE_INCREMENT_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN, SERVICE_REMOVE, handle_remove, schema=SERVICE_REMOVE_SCHEMA

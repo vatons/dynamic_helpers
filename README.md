@@ -57,6 +57,7 @@ automation:
     trigger:
       - platform: state
         entity_id: group.all_persons
+        from: "home"  # Without this, a restart while away can overwrite departure_time
         to: "not_home"
     action:
       - service: dynamic_helpers.set
@@ -106,12 +107,9 @@ automation:
 ### Daily Counter (Persists Through Restarts)
 ```yaml
 # Increment
-- service: dynamic_helpers.set
+- service: dynamic_helpers.increment
   data:
     name: "motion_count"
-    value: >
-      {% set values = state_attr('sensor.dynamic_helpers_status', 'stored_values') %}
-      {{ values.get('motion_count', 0) | int + 1 }}
 
 # Reset at midnight
 - service: dynamic_helpers.set
@@ -159,6 +157,20 @@ action:
 
 ### `dynamic_helpers.set`
 Save a value (creates sensor automatically).
+
+If the value can't be stored or saved, the call fails and the previous value is kept.
+
+### `dynamic_helpers.increment`
+Add to a stored number (starts from 0 if it doesn't exist). `amount` defaults to 1 and can be negative.
+
+Use this for counters rather than reading a value and calling `set`: simultaneous calls are all counted.
+
+```yaml
+service: dynamic_helpers.increment
+data:
+  name: "my_counter"
+  amount: 5
+```
 
 ### `dynamic_helpers.remove`
 Delete a stored value.
@@ -210,6 +222,9 @@ All stored values are available as attributes on the status sensor:
 ```bash
 cat .storage/dynamic_helpers.storage
 ```
+
+**Integration won't start?**
+If the storage file can't be loaded, Dynamic Helpers logs the error and stays off, so your saved values aren't overwritten.
 
 ## FAQ
 

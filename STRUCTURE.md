@@ -11,6 +11,9 @@ dynamic_helpers/
 │       ├── services.yaml        # Service definitions for UI
 │       └── storage.py           # Persistent storage handler
 │
+├── tests/                       # Automated tests
+├── pytest.ini                   # Test configuration
+├── requirements_test.txt        # Test dependencies
 ├── .gitignore                   # Git ignore file
 ├── hacs.json                    # HACS integration metadata
 ├── hld.txt                      # Original specification document
@@ -27,8 +30,7 @@ dynamic_helpers/
 
 **custom_components/dynamic_helpers/__init__.py**
 - Main entry point for the integration
-- Registers three services: `set`, `remove`, `get`
-- Updates status sensor when values change
+- Registers four services: `set`, `increment`, `remove`, `get`
 - Manages integration lifecycle
 - No individual sensor creation (values stored as attributes)
 
@@ -42,6 +44,7 @@ dynamic_helpers/
 - Single sensor: `DynamicHelpersStatusSensor` (binary sensor)
 - Shows system status (on when loaded)
 - All stored values available as attributes (`stored_values`)
+- Listens for a signal from storage and updates when values change
 - No individual sensors per value
 
 **custom_components/dynamic_helpers/const.py**
@@ -95,6 +98,13 @@ dynamic_helpers/
 - Original product requirements document
 - Problem statement and use cases
 
+## Running the Tests
+
+```bash
+pip install -r requirements_test.txt
+pytest
+```
+
 ## How It Works
 
 1. **Installation**: User installs via HACS or manually copies files
@@ -112,7 +122,7 @@ dynamic_helpers/
 ```
 Automation
     ↓
-Service Call (set/remove/get)
+Service Call (set/increment/remove/get)
     ↓
 __init__.py Service Handler
     ↓
@@ -156,7 +166,6 @@ Values accessible via sensor.dynamic_helpers_status attributes
 ## Future Enhancement Ideas
 
 - Automatic value expiry (TTL)
-- Increment/decrement service for counters
 - Timestamps on all values (created_at, updated_at)
 - List operations (append/pop)
 - Conditional set (set-if-not-exists)

@@ -4,11 +4,18 @@ from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.const import STATE_ON, STATE_OFF
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
-from .const import ATTR_COUNT, ATTR_STORED_VALUES, DOMAIN, STATUS_SENSOR_NAME
+from .const import (
+    ATTR_COUNT,
+    ATTR_STORED_VALUES,
+    DOMAIN,
+    SIGNAL_VALUES_UPDATED,
+    STATUS_SENSOR_NAME,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,9 +34,6 @@ async def async_setup_platform(
 
     async_add_entities([status_sensor], True)
 
-    # Store status sensor reference for updates
-    hass.data[DOMAIN]["status_sensor"] = status_sensor
-
     _LOGGER.info("Dynamic Helpers status sensor created")
 
 
@@ -43,6 +47,19 @@ class DynamicHelpersStatusSensor(BinarySensorEntity):
         self._attr_name = STATUS_SENSOR_NAME
         self._attr_unique_id = f"{DOMAIN}_status"
         self._attr_device_class = "connectivity"
+
+    async def async_added_to_hass(self) -> None:
+        """Update the state whenever stored values change."""
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, SIGNAL_VALUES_UPDATED, self._handle_values_updated
+            )
+        )
+
+    @callback
+    def _handle_values_updated(self) -> None:
+        """Write the new values to the state machine."""
+        self.async_write_ha_state()
 
     @property
     def is_on(self) -> bool:

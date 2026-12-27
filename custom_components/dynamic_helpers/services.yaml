@@ -17,6 +17,29 @@ set:
       selector:
         text:
 
+increment:
+  name: Increment Value
+  description: Add to a stored number. Safe to call from several automations at once. A missing value starts from 0.
+  fields:
+    name:
+      name: Name
+      description: Name of the number to change
+      required: true
+      example: "motion_count"
+      selector:
+        text:
+    amount:
+      name: Amount
+      description: Amount to add. Use a negative number to subtract.
+      default: 1
+      example: 1
+      selector:
+        number:
+          min: -1000000
+          max: 1000000
+          step: any
+          mode: box
+
 remove:
   name: Remove Value
   description: Delete a stored value
