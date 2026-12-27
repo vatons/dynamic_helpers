@@ -1,14 +1,14 @@
 {
     "domain": "dynamic_helpers",
     "name": "Dynamic Helper System",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "codeowners": ["@vatons"],
     "config_flow": false,
-    "integration_type": "system",
+    "integration_type": "service",
     "iot_class": "calculated",
     "issue_tracker": "https://github.com/vatons/dynamic_helpers/issues",
-    "documentation": "https://github.com/vatons/dynamic_helpers/README.md",
+    "documentation": "https://github.com/vatons/dynamic_helpers/blob/main/README.md",
     "requirements": [],
     "dependencies": [],
-    "after_dependencies": [""]
+    "after_dependencies": []
 }
